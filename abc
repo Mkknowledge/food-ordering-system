@@ -1,0 +1,30 @@
+What problem did we solve?
+
+CBIL gives a Deal ID for each entry, but the employee's Excel doesn't have it. Our code writes it into the Excel.
+
+What the code does, step by step
+
+UpdateDealIdExcelWorker starts. Camunda calls it after the CBIL step. It takes filenetGuid and sfeRespRecords.
+It gets the original Excel from FileNet, using Vamshi's SfeFileNetClient.
+SfeRecordMapper reads sfeRespRecords and turns each item into an SfeTxn object: debit, account, 18.00, 00751.
+SfeExcelUpdater opens the SFE sheet. TemplateColumns finds the columns by their header names.
+It reads the Excel rows. Row 7 has a debit with the same account and 18.00. Empty rows and TOTALS are skipped.
+DealIdMatcher compares them. Account, amount and debit/credit are the same, so 00751 belongs to the row 7 debit.
+SfeExcelUpdater writes 00751 in H7 and saves the Excel.
+The worker returns the file as updatedExcelBase64 for the email step.
+
+Say this if he asks "What did you do?"
+
+"I added one worker. It gets the original Excel from FileNet, matches each record in sfeRespRecords with its Excel row by account, amount and debit or credit, and writes the Deal ID in Transaction ID M. Then it returns the updated file for the email. I tested it locally with your 16 records, and all are correct."
+
+Questions he may ask
+
+Question	Your answer
+What if an entry doesn't match?	"It creates an incident with a clear message. We don't send a wrong file."
+What if CBIL failed?	"It writes ERROR in that row and continues."
+What if the same account and amount come twice?	"They are filled in the same order as the Excel."
+Why download the Excel again?	"We don't store the file in the process, only its data."
+Why write the ID as text?	"Otherwise Excel removes the zeros, and 00751 becomes 751."
+What is pending?	"The BPMN task, the full flow test and the email attachment."
+
+Now practise once. Without looking, type your answer in 3 or 4 simple sentences: "Mayur, what does your code do?" I'll correct it, and then we'll do the BPMN.
