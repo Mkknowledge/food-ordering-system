@@ -1,7 +1,8 @@
-if job.retries > 1 and list contains([404], response.statusCodeValue)
-then jobError("CBIL returned 404, will retry", {}, job.retries - 1,
-  if job.retries >= 5 then @"PT1M"
-  else if job.retries = 4 then @"PT5M"
-  else if job.retries = 3 then @"PT30M"
+if response.statusCodeValue = 404 and job.retries != 11
+then jobError("CBIL returned 404, will retry", {},
+  if job.retries < 11 then 14 else job.retries - 1,
+  if job.retries < 11 then @"PT1M"
+  else if job.retries = 14 then @"PT5M"
+  else if job.retries = 13 then @"PT30M"
   else @"PT1H")
 else null
