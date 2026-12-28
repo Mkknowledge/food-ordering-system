@@ -6,3 +6,18 @@ then jobError("CBIL returned 404, will retry", {},
   else if job.retries = 13 then @"PT30M"
   else @"PT1H")
 else null
+
+
+{
+  "reason": if sfeRecordsValidation.exception = true and sfeRecordsValidation.exceptionMessage != null
+    then sfeRecordsValidation.exceptionMessage
+    else if errorInfo != null and errorInfo != ""
+    then errorInfo
+    else if cbilResp.statusCodeValue != null
+    then "CBIL API call failed with status " + string(cbilResp.statusCodeValue)
+    else "Unknown error",
+  "header": "<html><body><p>Hi Team,</p><br><p>SS-Entry SFE Records Processing did encounter Validation Errors with Error: " + reason + "</p><br><p>The request type: " + emailPayload.subject + "</p>",
+  "footer": "<p>Thanks, and Regards</p></body></html>",
+  "content": "<p>Total Number of Entries Received but not Processed: " + string(count(sfeRecordsUpdated)) + "</p><br>",
+  "emailBody": header + content + footer
+}.emailBody
